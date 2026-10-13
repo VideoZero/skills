@@ -88,6 +88,12 @@ yield* txtRef().fill('#e13238', 0.5);
 yield* txtRef().opacity(0, 0.3);
 ```
 
+To fade text in, create it hidden (`opacity={0}`) or add it right before the fade —
+`opacity(1, 0.5)` on a node that is already at 1 does nothing, and setting `opacity(0)`
+right before the fade makes visible text flash away first. The same holds for the
+entrance helpers (`fadeUp()`, `typewriter()`, `wordByWord()`, …): they don't hide the
+node before they run, so without `opacity={0}` it's visible from the start and flashes.
+
 ## Centering Text
 
 Use layout properties on the parent container:
