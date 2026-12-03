@@ -97,8 +97,14 @@ Base URL: `http://localhost:9000/__agent`
 
 | Method | Endpoint | Body | Response |
 |--------|----------|------|----------|
-| `POST` | `/render` | `{fps?, range?}` | `{ok, message}` |
+| `POST` | `/render` | `{name?, fps?, range?, exporter?, exporterOptions?}` | `{ok, message}` |
 | `POST` | `/render/abort` | — | `{ok, message}` |
+
+`name` is the output name: the image-sequence exporter writes frames to
+`output/<name>/`, the FFmpeg exporter writes `output/<name>.mp4`. It is not part of the
+project metadata, so it defaults to `render` when omitted. `exporter` is an exporter id
+(`@motion-canvas/core/image-sequence`, `@motion-canvas/ffmpeg`) and `exporterOptions` is
+merged over the exporter's own defaults (e.g. `{"fastStart": false}`).
 
 ### Scene Info
 
@@ -179,8 +185,9 @@ curl -s localhost:9000/__agent/errors
 curl -s -X POST localhost:9000/__agent/settings/background \
   -H "Content-Type: application/json" -d '{"color": "#000000"}'
 
-# 9. Trigger render
-curl -s -X POST localhost:9000/__agent/render
+# 9. Trigger render (name = output file / frame directory)
+curl -s -X POST localhost:9000/__agent/render \
+  -H "Content-Type: application/json" -d '{"name": "my-video"}'
 ```
 
 ## Security

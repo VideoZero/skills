@@ -272,10 +272,20 @@ if (import.meta.hot) {
           const meta = getMetaFields();
           if (!meta) throw new Error('Project metadata not available');
           const settings = meta.getFullRenderingSettings();
-          // Override with any provided params
+          // Override with any provided params.
+          // `name` is not part of the project metadata, but every exporter needs it:
+          // image-sequence uses it as the output subdirectory, ffmpeg as the file name.
+          // Without it the image-sequence exporter sends `undefined` to the dev server,
+          // which then dies on path.join(), and ffmpeg writes `output/undefined.mp4`.
+          settings.name = params.name ?? 'render';
           if (params.fps) settings.fps = params.fps;
           if (params.range) settings.range = params.range;
-          if (params.exporter) settings.exporter = {name: params.exporter, options: {}};
+          if (params.exporter) {
+            settings.exporter = {
+              name: params.exporter,
+              options: {...settings.exporter.options, ...(params.exporterOptions ?? {})},
+            };
+          }
           response.settings = settings;
           // Render asynchronously — don't await (it takes a long time)
           rendererInstance.render(settings).catch((err: any) => {
