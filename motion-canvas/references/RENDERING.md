@@ -90,22 +90,28 @@ curl localhost:9000/__agent/settings
 ### Trigger Rendering
 
 ```bash
-# Render with default exporter (image sequence)
-curl -X POST localhost:9000/__agent/render
-
-# Render with FFmpeg (outputs MP4)
+# Render with default exporter (image sequence) into output/<name>/
 curl -X POST localhost:9000/__agent/render \
   -H "Content-Type: application/json" \
-  -d '{"exporter": "@motion-canvas/ffmpeg"}'
+  -d '{"name": "my-video"}'
+
+# Render with FFmpeg (outputs output/<name>.mp4)
+curl -X POST localhost:9000/__agent/render \
+  -H "Content-Type: application/json" \
+  -d '{"name": "my-video", "exporter": "@motion-canvas/ffmpeg"}'
 
 # Render with overrides
 curl -X POST localhost:9000/__agent/render \
   -H "Content-Type: application/json" \
-  -d '{"exporter": "@motion-canvas/ffmpeg", "fps": 60}'
+  -d '{"name": "my-video", "exporter": "@motion-canvas/ffmpeg", "fps": 60}'
 
 # Abort an in-progress render
 curl -X POST localhost:9000/__agent/render/abort
 ```
+
+`name` is required by the exporters (output directory for image sequences, file name for
+the FFmpeg exporter) and is not part of the project metadata — pass it on every render,
+otherwise it defaults to `render`.
 
 Output is saved to the `output/` directory in the project root.
 
